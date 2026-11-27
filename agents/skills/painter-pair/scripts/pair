@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+plugin=${PAINTER_PLUGIN_DIR:-${XDG_DATA_HOME:-"$HOME/.local/share"}/${NVIM_APPNAME:-nvim}/lazy/painter.nvim}
+if [ ! -x "$plugin/bin/painter-pair" ]; then
+    echo 'Update painter.nvim or set PAINTER_PLUGIN_DIR to the plugin checkout containing bin/painter-pair.' >&2
+    exit 1
+fi
+if [ "$#" -eq 1 ] && [ "$1" = guide ]; then
+    exec cat "$plugin/docs/native.md"
+fi
+exec "$plugin/bin/painter-pair" "$@"
