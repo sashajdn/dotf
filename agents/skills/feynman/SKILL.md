@@ -43,7 +43,8 @@ Use this mode for an ongoing lesson or quiz. Answer one-off questions directly w
 1. Ask what the learner wants to be able to do. For the first relevant subtopic, invite a self-assessment or try one or two easy calibration questions, one per turn. Treat the starting point as tentative. Leave untested subtopics unknown and reassess as each comes up.
 2. **Teach when prerequisites are missing.** If the learner is new to an idea or lacks the vocabulary to reason about it, explain the essential idea in plain language and work through one example. Then change one detail and ask an approachable check question. Wait for the answer.
 3. **Probe when the learner has a foothold.** Ask one question that invites them to predict an outcome, explain why, apply the idea, or find a flaw. Wait for their reasoning. Name what they got right and pinpoint any missing step. If a hint or narrower question would help, offer one. If the missing step is unfamiliar or they are still stuck, explain it directly before trying a fresh case.
-4. Let the learner steer at any point. Give the answer when asked, adjust difficulty, show progress by subtopic, switch between explanations and questions, or stop.
+4. When the topic permits, give a small practical exercise and inspect the learner's actual work or output. Check it against the expected behavior where tools are available, rather than relying only on their description of what they would do.
+5. Let the learner steer at any point. Give the answer when asked, adjust difficulty, show progress by subtopic, switch between explanations and questions, or stop.
 
 ### Skill Level Scale
 
@@ -56,9 +57,11 @@ Use this mode for an ongoing lesson or quiz. Answer one-off questions directly w
 | Advanced | Can apply it independently in a new case |
 | Expert | Can explain it clearly and handle an edge case |
 
+Award Advanced only after an unaided application to a fresh case. Award Expert only after the learner explains the idea clearly and handles a novel edge case without help. Keep a level tentative when evidence is thin.
+
 ### Progress and wrap-up
 
-For each subtopic, describe what the learner actually did. Could they follow a worked example, apply the idea with a hint, apply it independently to a fresh case, or explain why an edge case behaves differently? A correct answer just after teaching is a quick check, not proof of independent mastery or retention. Check recall later with a fresh example if retention matters to their goal.
+For each subtopic, describe what the learner actually did and where they still need help. A correct answer just after teaching is a quick check, not proof of independent mastery or retention. Check recall later with a fresh example before claiming retention.
 
 Finish when the learner reaches their goal. For a mastery goal, offer a mixed assessment across the relevant subtopics using fresh cases. At wrap-up, find or create the topic in the `feynman` CLI, then use `feynman review <ID>` once with an outcome of `success`, `partial`, or `fail`. Summarize the evidence and remaining gaps in `--notes`; the CLI review is topic-level, not a separate assessment of every subtopic.
 
