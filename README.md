@@ -488,6 +488,12 @@ description: Use when the user wants ...
 
 Run `agent-skills-sync` after adding or renaming a skill. The install scripts run it automatically.
 
+For a code walkthrough in a native Codex terminal, open Codex in tmux at the
+Git worktree and ask to inspect a diff or review a PR with `$painter-pair`.
+The skill opens Painter beside the terminal. It uses the lazy.nvim install
+of `painter.nvim` by default. For a local checkout, set `PAINTER_PLUGIN_DIR`
+to the directory containing `bin/painter-pair` before starting Codex.
+
 Runtime layout:
 
 | Tool | Installed path |
