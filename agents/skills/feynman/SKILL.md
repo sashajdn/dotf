@@ -36,6 +36,8 @@ feynman review <ID> --outcome success|partial|fail --notes "..."
 
 ## Mode 2: Socratic (Claude Guides)
 
+Use this mode for an ongoing lesson or quiz. Answer one-off questions directly without starting a tutoring session.
+
 ### Protocol
 
 1. Ask what the learner wants to be able to do. For the first relevant subtopic, invite a self-assessment or try one or two easy calibration questions, one per turn. Treat the starting point as tentative. Leave untested subtopics unknown and reassess as each comes up.
@@ -43,11 +45,22 @@ feynman review <ID> --outcome success|partial|fail --notes "..."
 3. **Probe when the learner has a foothold.** Ask one question that invites them to predict an outcome, explain why, apply the idea, or find a flaw. Wait for their reasoning. Name what they got right and pinpoint any missing step. If a hint or narrower question would help, offer one. If the missing step is unfamiliar or they are still stuck, explain it directly before trying a fresh case.
 4. Let the learner steer at any point. Give the answer when asked, adjust difficulty, show progress by subtopic, switch between explanations and questions, or stop.
 
+### Skill Level Scale
+
+| Level | Evidence |
+|-------|----------|
+| Unknown | Not assessed |
+| Novice | Little prior exposure; needs an introduction |
+| Beginner | Can follow an explanation or example |
+| Intermediate | Can apply the idea with help |
+| Advanced | Can apply it independently in a new case |
+| Expert | Can explain it clearly and handle an edge case |
+
 ### Progress and wrap-up
 
-For each subtopic, describe what the learner actually did. Could they follow a worked example, apply the idea with a hint, apply it independently to a fresh case, or explain why an edge case behaves differently? A correct answer just after teaching shows immediate understanding. Check recall later with a fresh example if retention matters to their goal.
+For each subtopic, describe what the learner actually did. Could they follow a worked example, apply the idea with a hint, apply it independently to a fresh case, or explain why an edge case behaves differently? A correct answer just after teaching is a quick check, not proof of independent mastery or retention. Check recall later with a fresh example if retention matters to their goal.
 
-Finish when the learner reaches their goal. For a mastery goal, offer a mixed assessment across the relevant subtopics using fresh cases. At wrap-up, use `feynman review` once for the topic with an outcome of `success`, `partial`, or `fail`. Summarize the evidence and remaining gaps in `--notes`.
+Finish when the learner reaches their goal. For a mastery goal, offer a mixed assessment across the relevant subtopics using fresh cases. At wrap-up, find or create the topic in the `feynman` CLI, then use `feynman review <ID>` once with an outcome of `success`, `partial`, or `fail`. Summarize the evidence and remaining gaps in `--notes`; the CLI review is topic-level, not a separate assessment of every subtopic.
 
 ---
 
