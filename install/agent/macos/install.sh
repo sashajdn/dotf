@@ -29,7 +29,12 @@ brew install \
     eza \
     ripgrep \
     zsh-syntax-highlighting \
-    powerlevel10k
+    powerlevel10k \
+    protobuf
+
+if ! command -v agy &>/dev/null; then
+    brew install --cask antigravity-cli
+fi
 
 # --- Directories ---
 echo "🤖 Creating directories..."

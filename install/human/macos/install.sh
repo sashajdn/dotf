@@ -56,10 +56,14 @@ install_packages() {
         tree-sitter
         gh
         imagemagick
+        protobuf
     )
 
     brew update
     brew install "${packages[@]}"
+    if ! command -v agy &>/dev/null; then
+        brew install --cask antigravity-cli
+    fi
 
     log_ok "Packages installed"
 }
