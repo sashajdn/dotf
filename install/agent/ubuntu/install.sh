@@ -23,6 +23,7 @@ apt install -y \
     fzf \
     ripgrep \
     golang-go \
+    zsh-autosuggestions \
     zsh-syntax-highlighting
 
 # --- Neovim (from GitHub releases) ---

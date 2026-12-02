@@ -51,6 +51,7 @@ apt-get install -y -qq \
     htop \
     tmux \
     zsh \
+    zsh-autosuggestions \
     zsh-syntax-highlighting \
     jq \
     unzip \

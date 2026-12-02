@@ -44,6 +44,7 @@ install_packages() {
 
         # Zsh
         zsh
+        zsh-autosuggestions
         zsh-syntax-highlighting
         powerlevel10k
 

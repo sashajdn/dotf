@@ -175,6 +175,16 @@ bindkey '^r' fzf_history_widget
 [ -f "$HOME/.ezshfuncs" ] && source "$HOME/.ezshfuncs"
 
 
+### --- Inline suggestions --- ###
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+for _dotf_share in "${HOMEBREW_PREFIX:-/opt/homebrew}/share" /usr/local/share /usr/share; do
+    if [[ -r "$_dotf_share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+        source "$_dotf_share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+        break
+    fi
+done
+unset _dotf_share
+
 ### --- Syntax highlighting (should be last) --- ###
 if [[ "$IS_MACOS" == "1" ]]; then
     source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh 2> /dev/null
