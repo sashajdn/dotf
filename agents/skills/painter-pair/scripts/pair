@@ -1,6 +1,19 @@
 #!/bin/sh
 set -eu
 
+if [ -n "${TASK_WORKSPACE:-}" ]; then
+    [ -d "$TASK_WORKSPACE" ] || { echo 'TASK_WORKSPACE is missing' >&2; exit 1; }
+    if [ ! -f "$TASK_WORKSPACE/xdg/nvim/init.lua" ]; then
+        provisioner="${TASK_HOME:-}/../scripts/provision-nvim"
+        [ -f "$provisioner" ] || { echo 'Task Neovim provisioner is missing' >&2; exit 1; }
+        /bin/bash "$provisioner" "$TASK_WORKSPACE"
+    fi
+    export XDG_CONFIG_HOME="$TASK_WORKSPACE/xdg"
+    export XDG_DATA_HOME="$TASK_WORKSPACE/share"
+    export XDG_STATE_HOME="$TASK_WORKSPACE/state"
+    export XDG_CACHE_HOME="$TASK_WORKSPACE/cache"
+fi
+
 plugin=${PAINTER_PLUGIN_DIR:-${XDG_DATA_HOME:-"$HOME/.local/share"}/${NVIM_APPNAME:-nvim}/lazy/painter.nvim}
 if [ ! -x "$plugin/bin/painter-pair" ]; then
     echo 'Update painter.nvim or set PAINTER_PLUGIN_DIR to the plugin checkout containing bin/painter-pair.' >&2
