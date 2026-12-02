@@ -28,6 +28,7 @@ brew install \
     fzf \
     eza \
     ripgrep \
+    zsh-autosuggestions \
     zsh-syntax-highlighting \
     powerlevel10k \
     protobuf

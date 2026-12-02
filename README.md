@@ -121,7 +121,7 @@ Prefix: `<C-a>`
 
 ## Zsh
 
-m## Key Files
+### Key Files
 
 | File | Purpose |
 |------|---------|
@@ -138,6 +138,16 @@ m## Key Files
 | `ctrl-g` | Git branch checkout (fzf) |
 | `ctrl-r` | History search (fzf) |
 | `ctrl-o` | lf file manager |
+
+In vi insert mode, typing a command prefix shows a dim suggestion. The most
+recent matching history entry wins. If history has no match, Zsh offers its
+first completion, which can be an executable on `PATH` you've never run.
+At the end of the line, press **Right Arrow** to accept the suggestion and
+keep editing. Press **Enter** when you're ready to run it.
+
+For alternatives, press **Tab** to list completions. Press **Tab** again if
+needed to highlight a candidate. Use **h/j/k/l** to move the highlight and
+**Enter** to put the selected match on the command line.
 
 ---
 
