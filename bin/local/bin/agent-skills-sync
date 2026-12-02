@@ -11,7 +11,9 @@
 #
 # Runtime adapters (per-item symlinks, so canonical + external coexist):
 #   Claude skills:    ~/.claude/commands/<name>.md  -> .../SKILL.md
+#                     ~/.claude/skills/<name>        -> .../<name>
 #   Codex skills:     ~/.codex/skills/<name>         -> .../<name>
+#   Antigravity:      ~/.gemini/config/skills/<name> -> .../<name>
 #   Claude subagents: ~/.claude/agents/<name>.md     -> .../<name>.md
 #   Codex subagents:  ~/.codex/agents/<name>.md      -> .../<name>.md
 #
@@ -26,6 +28,7 @@ set -euo pipefail
 readonly DOTF="${DOTF:-$HOME/dotf}"
 readonly CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 readonly CLAUDE_HOME="${CLAUDE_HOME:-$HOME/.claude}"
+readonly AGY_HOME="${AGY_HOME:-$HOME/.gemini/config}"
 readonly AGENTS_HOME="${AGENTS_HOME:-$HOME/.agents}"
 readonly ESKILLS="${ESKILLS:-$HOME/.eskills}"
 readonly EAGENTS="${EAGENTS:-$HOME/.eagents}"
@@ -210,6 +213,16 @@ sync_codex_skills() {
     done < <(iter_skills "$SKILLS_DIR" "$ESKILLS")
 }
 
+sync_package_skills() {
+    local target="$1"
+    local name skill_dir
+    prepare_dir "$target" || return 0
+    prune_links "$target" "$SKILLS_DIR" "$ESKILLS"
+    while IFS=$'\t' read -r name skill_dir; do
+        link_path "$skill_dir" "$target/$name" || true
+    done < <(iter_skills "$SKILLS_DIR" "$ESKILLS")
+}
+
 main() {
     if [[ ! -d "$SKILLS_DIR" ]]; then
         warn "canonical skills directory does not exist: $SKILLS_DIR"
@@ -227,6 +240,8 @@ main() {
 
     sync_claude_skills
     sync_codex_skills
+    sync_package_skills "$CLAUDE_HOME/skills"
+    sync_package_skills "$AGY_HOME/skills"
     sync_subagents "$CLAUDE_HOME/agents"
     sync_subagents "$CODEX_HOME/agents"
 }
