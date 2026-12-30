@@ -268,11 +268,7 @@ return {
       cmd = ra_cmd,
       single_file_support = false,
       workspace_required = false,
-      root_dir = function(buf, cb)
-        -- Force a single workspace instance: use repo root if present.
-        local root = vim.fs.root(buf, { "Cargo.toml", "rust-project.json" }) or vim.fs.root(buf, { ".git" })
-        return cb(root or vim.uv.cwd())
-      end,
+      root_dir = rust_workspace.root_dir,
       settings = {
         autoformat = false,
         ["rust-analyzer"] = {
@@ -290,13 +286,20 @@ return {
           },
           procMacro = {
             enable = true,
-            -- Let RA use cached proc macro artifacts from cargo check.
             attributes = { enable = true },
+            -- A single helper serializes macro expansion across indexing workers.
+            processes = 4,
           },
           files = {
             excludeDirs = {
-              ".git", "target", "crates/target", "node_modules",
-              "dist", "out", ".cargo", "vendor",
+              ".git",
+              "target",
+              "crates/target",
+              "node_modules",
+              "dist",
+              "out",
+              ".cargo",
+              "vendor",
             },
             -- Server-side watching is cheaper than notify on large repos.
             watcher = "server",
@@ -304,7 +307,7 @@ return {
           cargo = {
             extraEnv = { CARGO_PROFILE_RUST_ANALYZER_INHERITS = "dev" },
             -- IMPORTANT: true = reuse cargo check output for proc macros + build scripts.
-            -- false forces RA to re-expand everything itself. 
+            -- false forces RA to re-expand everything itself.
             buildScripts = { enable = true },
             allFeatures = false,
             -- Only resolve the current package, not entire workspace.
@@ -337,10 +340,10 @@ return {
           workspace = {
             symbol = { search = { limit = 5000 } },
           },
-          -- Throttle to avoid hammering during rapid edits.
+          -- PERF: tuned to a m4 pro 48GB RAM
           cachePriming = {
             enable = true,
-            numThreads = 2,
+            numThreads = 8,
           },
         },
       },

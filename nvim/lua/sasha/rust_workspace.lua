@@ -3,6 +3,62 @@ local M = {}
 local cache_dir = vim.fn.stdpath("cache") .. "/ra-linked-projects"
 local script_path = vim.fn.stdpath("config") .. "/scripts/ra_prune_workspace.py"
 local linked_cache = {}
+local pending_roots = {}
+
+local function is_library(root)
+  local cargo = vim.env.CARGO_HOME or vim.fn.expand("~/.cargo")
+  local rustup = vim.env.RUSTUP_HOME or vim.fn.expand("~/.rustup")
+  return vim.fs.relpath(cargo .. "/registry/src", root)
+    or vim.fs.relpath(cargo .. "/git/checkouts", root)
+    or vim.fs.relpath(rustup .. "/toolchains", root)
+end
+
+function M.root_dir(buf, on_dir)
+  -- Enabling another server can replay FileType while Cargo is still running.
+  pending_roots[buf] = nil
+  local root = vim.fs.root(buf, { "Cargo.toml", "rust-project.json" })
+  if not root then
+    return on_dir(vim.fs.root(buf, ".git") or vim.uv.cwd())
+  end
+
+  -- A shared dependency buffer can outlive the workspace that opened it.
+  if is_library(root) or vim.uv.fs_stat(root .. "/rust-project.json") then
+    return on_dir(root)
+  end
+  if not vim.fs.root(vim.fs.dirname(root), "Cargo.toml") then
+    return on_dir(root)
+  end
+
+  -- Neovim reuses clients by root. Let Cargo distinguish workspace members
+  -- from excluded packages and independent projects in the same checkout.
+  local file = vim.api.nvim_buf_get_name(buf)
+  local cmd = { "cargo", "locate-project", "--workspace", "--message-format", "plain" }
+  local function resolved(result)
+    if pending_roots[buf] ~= resolved then
+      return
+    end
+    pending_roots[buf] = nil
+    if not vim.api.nvim_buf_is_loaded(buf) or vim.api.nvim_buf_get_name(buf) ~= file then
+      return
+    end
+    if vim.bo[buf].filetype ~= "rust" or vim.bo[buf].buftype ~= "" then
+      return
+    end
+    -- A retry that times out must not attach a second server at the member root.
+    for _, client in ipairs(vim.lsp.get_clients({ name = "rust_analyzer", bufnr = buf, _uninitialized = true })) do
+      if not client:is_stopped() and client.root_dir and vim.fs.relpath(client.root_dir, file) then
+        return
+      end
+    end
+    local manifest = result.code == 0 and result.signal == 0 and vim.trim(result.stdout or "") or ""
+    on_dir(manifest ~= "" and vim.fs.dirname(manifest) or root)
+  end
+  pending_roots[buf] = resolved
+  local opts = { cwd = root, text = true, timeout = 2000 }
+  if not pcall(vim.system, cmd, opts, vim.schedule_wrap(resolved)) then
+    resolved({})
+  end
+end
 
 local function rustc_host()
   local output = vim.fn.systemlist({ "rustc", "-vV" })

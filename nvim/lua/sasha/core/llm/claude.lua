@@ -1,7 +1,14 @@
 local keymap = vim.keymap
 
-local function get_claude_pane()
-  local session = vim.fn.system("tmux display-message -p '#{session_name}'"):gsub("%s+", "")
+local session_cmd = { "tmux", "display-message", "-p", "#{session_name}" }
+
+local function get_claude_pane(session)
+  if not session then
+    if vim.fn.executable("tmux") == 0 then
+      return
+    end
+    session = vim.fn.system(session_cmd):gsub("%s+", "")
+  end
   local pane_file = "/tmp/tmux-claude-" .. session
   local ok, lines = pcall(vim.fn.readfile, pane_file)
   if ok and #lines > 0 then
@@ -17,7 +24,9 @@ end
 
 local function send_to_claude(text, ensure_open)
   if not get_claude_pane() then
-    if not ensure_open then return end
+    if not ensure_open then
+      return
+    end
     open_claude_pane()
     -- Delay paste to let Claude boot.
     vim.defer_fn(function()
@@ -52,35 +61,92 @@ end, { desc = "Send selection to Claude" })
 
 -- Auto buffer context (debounced, written to file for passive consumption).
 local claude_context_timer = vim.uv.new_timer()
-local claude_last_file = nil
+local claude_last_file
+local pending
+
+-- BufEnter runs synchronously inside an LSP jump. Coalesce buffer switches and
+-- look up the pane without waiting for a shell or tmux on the editor thread.
+local function with_pane(request, callback)
+  if request ~= pending then
+    return
+  end
+  pcall(
+    vim.system,
+    session_cmd,
+    { text = true, timeout = 2000 },
+    vim.schedule_wrap(function(result)
+      if request ~= pending or result.code ~= 0 or not result.stdout then
+        return
+      end
+      local session = result.stdout:gsub("%s+", "")
+      if session == "" then
+        return
+      end
+      local pane = get_claude_pane(session)
+      if pane then
+        callback(session, pane)
+      end
+    end)
+  )
+end
+
+local function write_context(file, session)
+  local bufs = {}
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted and vim.bo[buf].buftype == "" then
+      local name = vim.api.nvim_buf_get_name(buf)
+      if name ~= "" then
+        table.insert(bufs, name)
+      end
+    end
+  end
+
+  local ctx = io.open("/tmp/claude-nvim-context-" .. session, "w")
+  if not ctx then
+    return
+  end
+  ctx:write(string.format("current_buffer: %s\nopen_buffers:\n%s\n", file, table.concat(bufs, "\n")))
+  ctx:close()
+  claude_last_file = file
+end
+
+local function debounce_context(request, session, pane)
+  claude_context_timer:start(
+    10000,
+    0,
+    vim.schedule_wrap(function()
+      -- The pane may have closed or been replaced during the debounce.
+      with_pane(request, function(current, active)
+        if current == session and active == pane then
+          write_context(request.file, session)
+        end
+      end)
+    end)
+  )
+end
 
 vim.api.nvim_create_autocmd("BufEnter", {
   group = vim.api.nvim_create_augroup("ClaudeBufferContext", {}),
   callback = function()
     local file = vim.fn.expand("%:p")
-    if file == "" or file == claude_last_file then return end
-    if not vim.bo.buflisted or vim.bo.buftype ~= "" then return end
-    if not get_claude_pane() then return end
+    if file == "" then
+      return
+    end
+    if not vim.bo.buflisted or vim.bo.buftype ~= "" then
+      return
+    end
 
+    local request = { file = file }
+    pending = request
     claude_context_timer:stop()
-    claude_context_timer:start(10000, 0, vim.schedule_wrap(function()
-      claude_last_file = file
+    if file == claude_last_file then
+      return
+    end
 
-      local bufs = {}
-      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted and vim.bo[buf].buftype == "" then
-          local name = vim.api.nvim_buf_get_name(buf)
-          if name ~= "" then
-            table.insert(bufs, name)
-          end
-        end
-      end
-
-      local session = vim.fn.system("tmux display-message -p '#{session_name}'"):gsub("%s+", "")
-      local ctx_file = "/tmp/claude-nvim-context-" .. session
-      local ctx = io.open(ctx_file, "w")
-      ctx:write(string.format("current_buffer: %s\nopen_buffers:\n%s\n", file, table.concat(bufs, "\n")))
-      ctx:close()
-    end))
+    vim.schedule(function()
+      with_pane(request, function(session, pane)
+        debounce_context(request, session, pane)
+      end)
+    end)
   end,
 })
