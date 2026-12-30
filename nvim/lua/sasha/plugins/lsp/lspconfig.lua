@@ -286,8 +286,9 @@ return {
           },
           procMacro = {
             enable = true,
-            -- Let RA use cached proc macro artifacts from cargo check.
             attributes = { enable = true },
+            -- A single helper serializes macro expansion across indexing workers.
+            processes = 4,
           },
           files = {
             excludeDirs = {
@@ -339,10 +340,10 @@ return {
           workspace = {
             symbol = { search = { limit = 5000 } },
           },
-          -- Throttle to avoid hammering during rapid edits.
+          -- On this M4 Pro, eight workers finish priming as quickly as twelve.
           cachePriming = {
             enable = true,
-            numThreads = 2,
+            numThreads = 8,
           },
         },
       },
