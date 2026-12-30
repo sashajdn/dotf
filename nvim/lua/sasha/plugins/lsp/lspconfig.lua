@@ -340,7 +340,7 @@ return {
           workspace = {
             symbol = { search = { limit = 5000 } },
           },
-          -- On this M4 Pro, eight workers finish priming as quickly as twelve.
+          -- PERF: tuned to a m4 pro 48GB RAM
           cachePriming = {
             enable = true,
             numThreads = 8,
